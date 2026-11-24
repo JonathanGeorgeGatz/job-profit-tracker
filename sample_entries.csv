@@ -1,0 +1,75 @@
+job_id,date,type,description,amount,hours
+J-1001,2026-03-10,invoice,progress billing,26000.00,
+J-1001,2026-03-20,payment,client payment,26000.00,
+J-1001,2026-02-10,labor,framing+cabinets,,80
+J-1001,2026-03-01,labor,finish,,70
+J-1001,2026-02-05,material,"cabinets, counters",9200.00,
+J-1001,2026-01-25,expense,permit+dumpster,900.00,
+J-1004,2026-03-18,invoice,progress billing,15400.00,
+J-1004,2026-03-28,payment,client payment,15400.00,
+J-1004,2026-03-01,labor,tile+fixtures,,96
+J-1004,2026-02-20,material,"tile, vanity",5600.00,
+J-1004,2026-02-10,expense,permit,400.00,
+J-1009,2026-04-28,invoice,progress billing,9800.00,
+J-1009,2026-05-06,payment,client payment,9800.00,
+J-1009,2026-04-18,labor,build,,70
+J-1009,2026-04-10,material,"lumber, hardware",3900.00,
+J-1009,2026-04-08,expense,delivery,200.00,
+J-1012,2026-06-05,invoice,progress billing,21000.00,
+J-1012,2026-06-18,payment,client payment,21000.00,
+J-1012,2026-04-15,labor,demo+rough,,120
+J-1012,2026-05-20,labor,finish,,90
+J-1012,2026-04-05,material,materials,7100.00,
+J-1012,2026-03-20,expense,permit+disposal,600.00,
+J-1018,2026-07-08,invoice,progress billing,18600.00,
+J-1018,2026-07-19,payment,client payment,18600.00,
+J-1018,2026-06-10,labor,full build,,168
+J-1018,2026-05-20,material,"cabinets, tile",7900.00,
+J-1018,2026-05-05,expense,permit,500.00,
+J-1023,2026-08-02,invoice,progress billing,12400.00,
+J-1023,2026-08-12,payment,client payment,12400.00,
+J-1023,2026-07-10,labor,framing+finish,,120
+J-1023,2026-06-20,material,materials,4900.00,
+J-1023,2026-06-05,expense,permit,300.00,
+J-1027,2026-08-18,invoice,progress billing,9000.00,
+J-1027,2026-08-28,payment,client payment,9000.00,
+J-1027,2026-08-01,labor,reno,,60
+J-1027,2026-07-20,material,materials,3900.00,
+J-1027,2026-07-05,expense,permit,210.00,
+J-1031,2026-09-22,invoice,progress billing,7500.00,
+J-1031,2026-10-02,payment,client payment,7500.00,
+J-1031,2026-09-05,labor,build,,45
+J-1031,2026-08-25,material,materials,4000.00,
+J-1031,2026-08-12,expense,permit,150.00,
+J-1042,2026-10-15,invoice,progress billing,36000.00,
+J-1042,2026-10-18,invoice,approved change order,2400.00,
+J-1042,2026-10-28,payment,client payment,38400.00,
+J-1042,2026-09-12,change_order,island + wiring upgrade,2400.00,
+J-1042,2026-08-20,labor,"demo, framing, cabinets",,210
+J-1042,2026-10-05,labor,finish + rework,,200
+J-1042,2026-08-10,material,"custom cabinets, quartz",14200.00,
+J-1042,2026-07-20,expense,"permit, dumpster, rentals",2700.00,
+J-1050,2026-10-03,invoice,progress billing,14200.00,
+J-1050,2026-10-14,payment,client payment,14200.00,
+J-1050,2026-09-10,labor,"tile, glass, plumbing rework",,150
+J-1050,2026-08-20,material,"tile, glass, vanity",6100.00,
+J-1050,2026-08-05,expense,"permit, rentals",1200.00,
+J-1061,2026-09-15,invoice,progress draw 1,20000.00,
+J-1061,2026-09-25,payment,client payment,20000.00,
+J-1061,2026-10-01,change_order,foundation change,5000.00,
+J-1061,2026-08-15,labor,"foundation, framing",,160
+J-1061,2026-10-10,labor,rough-in,,120
+J-1061,2026-08-01,material,"lumber, windows",9400.00,
+J-1061,2026-07-10,expense,"permit, crane",1200.00,
+J-1063,2026-11-10,labor,"footings, frame",,40
+J-1063,2026-11-05,material,lumber,2100.00,
+J-1066,2026-11-12,invoice,progress draw 1,10000.00,
+J-1066,2026-11-18,payment,client payment,10000.00,
+J-1066,2026-11-08,labor,"slab, framing",,90
+J-1066,2026-10-28,material,"windows, roofing",6800.00,
+J-1066,2026-10-22,expense,permit,700.00,
+J-1001,2026-02-30,material,backsplash,420.00,
+J-1018,2026-06-12,material,fixtures,n/a,
+J-1023,2026-07-12,labor,extra day,,-8
+J-1023,2026-06-20,material,materials,4900.00,
+J-8000,2026-09-01,material,mystery lumber,1800.00,

@@ -1,0 +1,18 @@
+job_id,job_name,client,status,quoted_revenue,est_labor_hours,labor_cost_rate,opened,due
+J-1001,Oak Terrace Kitchen,Harlan R.,closed,25000.00,160,56.00,2026-01-20,2026-03-15
+J-1004,Linden Ave Bath,Okafor M.,closed,15000.00,100,54.00,2026-02-05,2026-03-20
+J-1009,Elm Street Deck,Petrakis D.,closed,9500.00,72,52.00,2026-04-02,2026-04-30
+J-1012,Juniper Full Remodel,Castellano B.,closed,20000.00,170,58.00,2026-03-10,2026-06-10
+J-1018,Walnut Kitchen,Nereus Holdings,closed,18000.00,170,56.00,2026-05-01,2026-07-10
+J-1023,Spruce Basement,Varga L.,closed,12000.00,125,54.00,2026-06-01,2026-08-05
+J-1027,Poplar Office Reno,Quillfeather LLC,closed,9000.00,52,56.00,2026-07-01,2026-08-20
+J-1031,Aspen Garage Build,Delmonico R.,closed,7500.00,43,54.00,2026-08-10,2026-09-25
+J-1042,Maple Street Kitchen,Ashdown Family,closed,36000.00,320,58.00,2026-07-15,2026-10-20
+J-1050,Birchwood Primary Bath,Sowande T.,closed,13500.00,120,54.00,2026-08-01,2026-10-05
+J-1061,Hollow Lane Addition,Merriweather Co.,open,85000.00,600,60.00,2026-07-01,2026-09-30
+J-1063,Cedar Court Deck,Iyer N.,open,14000.00,90,54.00,2026-11-01,2026-12-20
+J-1066,Rosewood Sunroom,Delacroix P.,open,33000.00,240,58.00,2026-10-20,2026-12-18
+J-1090,Model Home Punchlist,Internal,closed,4000.00,20,50.00,2026-05-01,2026-05-20
+J-1090,Model Home Punchlist,Internal,closed,4000.00,20,50.00,2026-05-01,2026-05-20
+J-1091,Pending Driveway,Quill R.,on hold,6000.00,40,52.00,2026-10-01,2026-11-30
+J-1092,Garage Conversion,Thorne V.,closed,22000.00,160,—,2026-04-01,2026-07-01

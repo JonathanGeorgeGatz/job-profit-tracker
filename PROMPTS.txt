@@ -1,0 +1,25 @@
+THE JOB PROFIT TRACKER — the three prompts, exactly as used in the episode
+(Build It With AI, Episode 38)
+
+PROMPT 1 — the first build
+----------------------------------------
+Build me a single-file HTML tool called The Job Profit Tracker. It takes two CSV exports any contractor can already produce:
+
+1. A job list, one row per job: job_id, job_name, client, status (open or closed), quoted_revenue, est_labor_hours, labor_cost_rate, opened, due.
+2. A ledger, one row per entry: job_id, date, type, description, amount, hours. The type is one of: invoice, payment, labor, material, expense, subcontractor, change_order. Labor rows carry hours; the rest carry an amount.
+
+For each job, roll it up and show me the profit: revenue minus cost. Show a per-job table with billed revenue, cost, profit and margin, plus summary tiles. Work in integer cents internally — no floating-point money. Everything runs in the browser; nothing uploads anywhere.
+
+PROMPT 2 — labor is a cost
+----------------------------------------
+The first build treated crew hours as free. Fix it: labor is a cost. For every labor row, cost = hours x that job's labor_cost_rate, and that goes into the job's total cost alongside materials, expenses and subcontractors. Revenue is the sum of the job's invoices. Flag any closed job whose cost is greater than its revenue — it lost money.
+
+PROMPT 3 — the trust pass
+----------------------------------------
+Three corrections and some guardrails:
+
+1. A customer PAYMENT is cash arriving, not a second sale. Revenue is invoices only — never add payments on top, or a job that was billed and paid gets counted twice.
+2. A job whose status is OPEN is not finished. Show it as in-progress and never fold it into the final profit/loss totals; grade only closed jobs.
+3. Refuse any row you cannot read — an invalid date like February 30th, an unparseable amount, a duplicate job_id, a ledger row whose job_id is not in the job list — and list it with the reason. Never silently drop a row, and never let a duplicate line count twice.
+
+Then add the flags: a job over its labor estimate (make the tolerance a setting), a job whose margin is under a target (a setting), and an OPEN job past its due date. Put a red banner across the report when the jobs that lost money have erased more than a set share of the profit the other jobs made. Every number on screen must come from the same computed figures — never hand-typed.

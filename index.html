@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Job Profit Tracker</title>
+<style>
+:root{
+  --pine:#2F5A3F; --pine-dk:#224430; --tan:#8A6D3B; --paper:#FAF6EC; --ink:#2B2A24;
+  --line:#E0D8C4; --card:#FFFFFF; --soft:#F1EBDA; --loss:#B23A2E; --win:#2F5A3F; --thin:#9A6B1E;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
+header{background:var(--pine);color:#F3EFE2;padding:26px 20px 22px}
+header .wrap,main{max-width:1080px;margin:0 auto;padding:0 8px}
+h1{margin:0;font-size:26px;letter-spacing:.3px}
+header p{margin:6px 0 0;opacity:.93;font-size:15px;max-width:74ch}
+main{padding:22px 8px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;background:var(--soft);cursor:pointer;transition:border-color .15s}
+.drop.on{border-color:var(--pine)}
+.drop b{display:block;font-size:15px;color:var(--pine-dk)}
+.drop span{font-size:12.5px;color:#6B6453;display:block;margin-top:3px}
+.drop .got{color:var(--pine);font-weight:600;font-size:13px;margin-top:6px}
+.dials{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;margin-top:14px}
+.dial label{display:block;font-size:12px;font-weight:600;color:#5A5444;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+select,button,input[type=text]{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
+button.go{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600;padding:9px 22px;cursor:pointer}
+button.go:hover{background:var(--pine-dk)}
+button.ghost{background:#fff;color:var(--pine-dk);border-color:var(--pine);cursor:pointer;font-weight:600}
+#banner{display:none;background:var(--loss);color:#fff;border-radius:10px;padding:14px 18px;font-weight:700;font-size:17px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .n{font-size:23px;font-weight:700;color:var(--pine-dk)}
+.tile.bad .n{color:var(--loss)}
+.tile .l{font-size:11.5px;color:#6B6453;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+th{position:sticky;top:0;text-align:left;background:var(--soft);border-bottom:2px solid var(--line);padding:7px 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:#5A5444;white-space:nowrap}
+td{border-bottom:1px solid #EEE7D6;padding:6px 8px;vertical-align:top}
+td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.loss td{background:#FBEEEC}
+.profit-pos{color:var(--win);font-weight:600}
+.profit-neg{color:var(--loss);font-weight:700}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:4px;white-space:nowrap}
+.tag.UNDERWATER{background:#F6DAD6;color:var(--loss)}
+.tag.THIN_MARGIN{background:#F3E6C8;color:var(--thin)}
+.tag.OVER_LABOR{background:#E5DCC2;color:#6A5A1E}
+.tag.OVER_BUDGET{background:#E5DCC2;color:#6A5A1E}
+.tag.OVERDUE_OPEN{background:#DCE4DF;color:#3A5B47}
+h2{font-size:17px;margin:4px 0 2px;color:var(--pine-dk)}
+.note{font-size:12.5px;color:#6B6453}
+#results{display:none}
+.scrollbox{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 8px;font-size:12.5px;color:#6B6453;max-width:1080px;margin-left:auto;margin-right:auto}
+.err{color:var(--loss);font-weight:600;margin-top:10px;display:none}
+.badge{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:11px;color:#6B6453;margin-left:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>The Job Profit Tracker</h1>
+<p>Drop in your job list and your cost ledger &mdash; it works out what every job actually made once the labor hours are counted, and flags the ones that quietly lost money, blew past their labor estimate, or are still open past their due date. Nothing leaves your browser.</p>
+</div></header>
+<main>
+<div class="panel">
+  <div class="grid2">
+    <div class="drop" id="dropJ" tabindex="0"><b>Job list (CSV)</b><span>job_id, job_name, client, status, quoted_revenue, est_labor_hours, labor_cost_rate, opened, due</span><span class="got" id="gotJ"></span></div>
+    <div class="drop" id="dropE" tabindex="0"><b>Cost &amp; billing ledger (CSV)</b><span>job_id, date, type, description, amount, hours &nbsp;&middot;&nbsp; type = invoice / payment / labor / material / expense / subcontractor / change_order</span><span class="got" id="gotE"></span></div>
+  </div>
+  <div class="dials">
+    <div class="dial"><label for="tgt">Target margin</label>
+      <select id="tgt"><option value="10">10% floor</option><option value="15" selected>15% floor</option><option value="20">20% floor</option></select></div>
+    <div class="dial"><label for="lab">Labor-overrun alert</label>
+      <select id="lab"><option value="0">any hour over estimate</option><option value="10" selected>10% over</option><option value="20">20% over</option></select></div>
+    <div class="dial"><label for="ban">Warn when losers erase</label>
+      <select id="ban"><option value="10">10% of profit</option><option value="15" selected>15% of profit</option><option value="25">25% of profit</option></select></div>
+    <div class="dial"><label for="asof">&ldquo;Today&rdquo; for overdue</label><input type="text" id="asof" value="" placeholder="auto (latest date)" size="12"></div>
+    <div class="dial"><button class="go" id="run">Count the real profit</button></div>
+    <div class="dial"><button class="ghost" id="sample">Load the sample books</button></div>
+  </div>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="banner" role="alert"></div>
+
+<div id="results">
+  <div class="tiles" id="tiles"></div>
+  <div class="panel"><h2>Every finished job, by what it actually made <span class="badge" id="asofBadge"></span></h2>
+    <div class="note">Profit = what you invoiced &minus; (labor hours &times; your cost rate) &minus; materials, expenses and subs. Open jobs sit at the bottom, shown as in-progress, never counted as final.</div>
+    <div class="scrollbox"><table id="jobT"><thead><tr><th>Job</th><th>Client</th><th class="amt">Billed</th><th class="amt">Labor</th><th class="amt">Materials</th><th class="amt">Cost</th><th class="amt">Profit</th><th class="amt">Margin</th><th class="amt">Hours</th><th>Flags</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="panel"><h2>What needs a second look</h2>
+    <div class="note">Jobs that lost money first, then thin margins, labor overruns, open jobs past due, orphan ledger rows, and duplicates.</div>
+    <div class="scrollbox" style="max-height:340px"><table id="flagT"><thead><tr><th>Finding</th><th>Job</th><th class="amt">Amount</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="panel"><h2>Rows the tracker would not trust</h2>
+    <div class="note">Bad dates, unreadable numbers, unknown entry types, duplicate job ids &mdash; listed and left out of the math, never guessed at.</div>
+    <div class="scrollbox" style="max-height:220px"><table id="hygT"><thead><tr><th>File</th><th>Line</th><th>Job</th><th>Problem</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+</main>
+<footer>The Job Profit Tracker &middot; from the Build It With AI series. Runs entirely in your browser; your files are never uploaded. Sample books are fictional (Thornecrest Design-Build). This is a management aid, not accounting advice &mdash; confirm anything it flags against your own records before acting on it.</footer>
+<script>
+// EP38 — The Job Profit Tracker engine. Pure, deterministic, integer cents + integer centi-hours.
+// Shared verbatim between the node harness and the giveaway page (ES module).
+// Inputs: jobs.csv (job_id, job_name, client, status, quoted_revenue, est_labor_hours,
+//   labor_cost_rate, opened, due) and entries.csv (job_id, date, type, description, amount, hours).
+// entry types: invoice, payment, labor, material, expense, subcontractor, change_order.
+
+const DEFAULTS = { targetMarginPct: 15, laborOverrunPct: 10, bannerLossPct: 15, asOf: null };
+
+const DIM = [31,28,31,30,31,30,31,31,30,31,30,31];
+function isLeap(y){ return (y%4===0 && y%100!==0) || y%400===0; }
+function daysInMonth(y,m){ return m===2 && isLeap(y) ? 29 : DIM[m-1]; }
+
+function parseDate(s){
+  if (typeof s !== "string") return null;
+  const t = s.trim(); if (!t) return null;
+  let y,m,d, mm = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+  if (mm){ y=+mm[1]; m=+mm[2]; d=+mm[3]; }
+  else { mm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t); if (!mm) return null; m=+mm[1]; d=+mm[2]; y=+mm[3]; }
+  if (y<2000||y>2100||m<1||m>12||d<1||d>daysInMonth(y,m)) return null;
+  return y*10000+m*100+d;
+}
+function dateStr(k){
+  const y=Math.floor(k/10000), m=Math.floor(k/100)%100, d=k%100;
+  return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+function parseMoney(s){
+  if (typeof s !== "string") return null;
+  let t = s.trim(); if (t==="") return null;
+  let neg=false;
+  if (/^\(.*\)$/.test(t)){ neg=true; t=t.slice(1,-1).trim(); }
+  if (t.startsWith("-")){ neg=!neg; t=t.slice(1); }
+  if (t.startsWith("$")) t=t.slice(1);
+  t = t.replace(/,/g,"").trim();
+  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(t);
+  if (!m) return null;
+  const cents = parseInt(m[1],10)*100 + (m[2] ? parseInt((m[2]+"0").slice(0,2),10) : 0);
+  return neg ? -cents : cents;
+}
+// hours → integer centi-hours (hundredths). Accepts "12", "12.5", "12.75".
+function parseHours(s){
+  if (typeof s !== "string") return null;
+  let t = s.trim(); if (t==="") return 0;
+  if (t.startsWith("-")) return null;  // negative hours are a data error
+  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(t);
+  if (!m) return null;
+  return parseInt(m[1],10)*100 + (m[2] ? parseInt((m[2]+"0").slice(0,2),10) : 0);
+}
+
+function parseCSV(text){
+  const rows=[]; let row=[], field="", inQ=false;
+  for (let i=0;i<text.length;i++){
+    const c=text[i];
+    if (inQ){ if (c==='"'){ if (text[i+1]==='"'){ field+='"'; i++; } else inQ=false; } else field+=c; }
+    else if (c==='"') inQ=true;
+    else if (c===','){ row.push(field); field=""; }
+    else if (c==='\n'){ row.push(field.replace(/\r$/,"")); rows.push(row); row=[]; field=""; }
+    else field+=c;
+  }
+  if (field!=="" || row.length){ row.push(field.replace(/\r$/,"")); rows.push(row); }
+  return rows.filter(r => !(r.length===1 && r[0].trim()===""));
+}
+function headerIndex(header, names){
+  const idx={}, low = header.map(h=>h.trim().toLowerCase());
+  for (const n of names){ const i = low.indexOf(n); if (i<0) return null; idx[n]=i; }
+  return idx;
+}
+const COST_TYPES = new Set(["labor","material","expense","subcontractor"]);
+const KNOWN_TYPES = new Set(["invoice","payment","labor","material","expense","subcontractor","change_order"]);
+
+function audit(jobsText, entriesText, optsIn){
+  const opts = Object.assign({}, DEFAULTS, optsIn||{});
+  const out = { hygiene: [], flags: [], jobs: [], summary: {}, banner: null };
+
+  // ---- jobs ----
+  const jRows = parseCSV(jobsText);
+  if (!jRows.length) return { error: "jobs file is empty" };
+  const jIdx = headerIndex(jRows[0], ["job_id","job_name","client","status","quoted_revenue","est_labor_hours","labor_cost_rate","opened","due"]);
+  if (!jIdx) return { error: "jobs file is missing required columns (job_id, job_name, client, status, quoted_revenue, est_labor_hours, labor_cost_rate, opened, due)" };
+  const jobs = new Map(); const dupJobIds = new Set();
+  for (let r=1;r<jRows.length;r++){
+    const row=jRows[r];
+    const id = (row[jIdx["job_id"]]||"").trim();
+    const name = (row[jIdx["job_name"]]||"").trim();
+    const client = (row[jIdx["client"]]||"").trim();
+    const status = (row[jIdx["status"]]||"").trim().toLowerCase();
+    const quoted = parseMoney(row[jIdx["quoted_revenue"]]||"");
+    const estH = parseHours(row[jIdx["est_labor_hours"]]||"");
+    const rate = parseMoney(row[jIdx["labor_cost_rate"]]||"");
+    const opened = parseDate(row[jIdx["opened"]]||"");
+    const due = parseDate(row[jIdx["due"]]||"");
+    if (!id){ out.hygiene.push({file:"jobs",line:r+1,id:"",kind:"MISSING_JOB_ID",detail:name||"(blank)"}); continue; }
+    if (jobs.has(id) || dupJobIds.has(id)){ dupJobIds.add(id); out.hygiene.push({file:"jobs",line:r+1,id,kind:"DUPLICATE_JOB",detail:id}); jobs.delete(id); continue; }
+    if (status!=="open" && status!=="closed"){ out.hygiene.push({file:"jobs",line:r+1,id,kind:"BAD_STATUS",detail:(row[jIdx["status"]]||"").trim()}); continue; }
+    if (quoted===null||estH===null||rate===null){ out.hygiene.push({file:"jobs",line:r+1,id,kind:"INVALID_JOB_FIELD",detail:"quoted_revenue, est_labor_hours or labor_cost_rate would not parse"}); continue; }
+    if (due===null && (row[jIdx["due"]]||"").trim()!==""){ out.hygiene.push({file:"jobs",line:r+1,id,kind:"INVALID_DATE",detail:(row[jIdx["due"]]||"").trim()}); continue; }
+    jobs.set(id, { id, name, client, status, quoted, estH, rate, opened, due, line:r+1,
+      revenue:0, laborCost:0, matExp:0, actualH:0, nEntries:0 });
+  }
+
+  // ---- entries ----
+  const eRows = parseCSV(entriesText);
+  if (!eRows.length) return { error: "entries file is empty" };
+  const eIdx = headerIndex(eRows[0], ["job_id","date","type","description","amount","hours"]);
+  if (!eIdx) return { error: "entries file is missing required columns (job_id, date, type, description, amount, hours)" };
+  let maxDate=null; const seenEntry=new Map();
+  for (let r=1;r<eRows.length;r++){
+    const row=eRows[r];
+    const id = (row[eIdx["job_id"]]||"").trim();
+    const dk = parseDate(row[eIdx["date"]]||"");
+    const type = (row[eIdx["type"]]||"").trim().toLowerCase();
+    const desc = (row[eIdx["description"]]||"").trim();
+    const amtRaw = row[eIdx["amount"]]||"";
+    const hoursRaw = row[eIdx["hours"]]||"";
+    if (dk===null){ out.hygiene.push({file:"entries",line:r+1,id,kind:"INVALID_DATE",detail:(row[eIdx["date"]]||"").trim()}); continue; }
+    if (dk>maxDate || maxDate===null) maxDate=dk;
+    if (!KNOWN_TYPES.has(type)){ out.hygiene.push({file:"entries",line:r+1,id,kind:"UNKNOWN_TYPE",detail:(row[eIdx["type"]]||"").trim()}); continue; }
+    if (!jobs.has(id)){
+      out.flags.push({kind:"ORPHAN_ENTRY",id,date:dateStr(dk),amount:0,
+        detail:`a ${type||"?"} entry${desc?` ("${desc}")`:""} points at job ${id||"(blank)"}, which is not in the job list`});
+      continue;
+    }
+    const job = jobs.get(id);
+    if (type==="labor"){
+      const h = parseHours(hoursRaw);
+      if (h===null){ out.hygiene.push({file:"entries",line:r+1,id,kind:"INVALID_HOURS",detail:hoursRaw.trim()}); continue; }
+      // exact duplicate labor line guard
+      const key = id+"|"+dateStr(dk)+"|labor|"+desc+"|"+h;
+      const n=(seenEntry.get(key)||0)+1; seenEntry.set(key,n);
+      if (n>1){ out.flags.push({kind:"DUPLICATE_ENTRY",id,date:dateStr(dk),amount:0,detail:`duplicate labor line on ${id}: ${(h/100).toFixed(2)} h "${desc}"`}); continue; }
+      job.actualH += h;
+      job.laborCost += Math.round(h * job.rate / 100); // centi-hours × cents/hr ÷ 100 = cents
+      job.nEntries++;
+      continue;
+    }
+    const amt = parseMoney(amtRaw);
+    if (amt===null){ out.hygiene.push({file:"entries",line:r+1,id,kind:"INVALID_AMOUNT",detail:amtRaw.trim()}); continue; }
+    const key = id+"|"+dateStr(dk)+"|"+type+"|"+desc+"|"+amt;
+    const n=(seenEntry.get(key)||0)+1; seenEntry.set(key,n);
+    if (n>1){ out.flags.push({kind:"DUPLICATE_ENTRY",id,date:dateStr(dk),amount:amt,detail:`duplicate ${type} line on ${id}: ${(amt/100).toFixed(2)} "${desc}"`}); continue; }
+    job.nEntries++;
+    if (type==="invoice") job.revenue += amt;
+    else if (type==="change_order") job.quoted += amt;     // adjusts the contract, not actual billings
+    else if (type==="payment") { /* cash receipt — NOT revenue for P&L */ }
+    else if (COST_TYPES.has(type)) job.matExp += amt;       // material/expense/subcontractor
+  }
+
+  const asOf = opts.asOf!=null ? parseDate(opts.asOf) : maxDate;
+
+  // ---- per-job math + flags ----
+  const jobList = [...jobs.values()].sort((a,b)=> (a.id<b.id?-1:a.id>b.id?1:0));
+  for (const j of jobList){
+    j.cost = j.laborCost + j.matExp;
+    j.profit = j.revenue - j.cost;
+    j.marginBp = j.revenue>0 ? Math.round(j.profit*10000/j.revenue) : null;
+    j.jobFlags = [];
+    if (j.status==="closed"){
+      if (j.profit < 0){
+        j.jobFlags.push("UNDERWATER");
+        out.flags.push({kind:"UNDERWATER_JOB",id:j.id,date:j.due?dateStr(j.due):"",amount:j.profit,
+          detail:`${j.name} billed ${(j.revenue/100).toFixed(2)} but cost ${(j.cost/100).toFixed(2)} — lost ${(Math.abs(j.profit)/100).toFixed(2)}`});
+      } else if (j.revenue>0 && j.marginBp < opts.targetMarginPct*100){
+        j.jobFlags.push("THIN_MARGIN");
+        out.flags.push({kind:"THIN_MARGIN",id:j.id,date:j.due?dateStr(j.due):"",amount:j.profit,
+          detail:`${j.name} cleared only ${(j.marginBp/100).toFixed(1)}% — under the ${opts.targetMarginPct}% target`});
+      }
+    } else { // open
+      if (asOf!=null && j.due!=null && j.due < asOf){
+        j.jobFlags.push("OVERDUE_OPEN");
+        out.flags.push({kind:"OVERDUE_OPEN",id:j.id,date:dateStr(j.due),amount:j.cost,
+          detail:`${j.name} is still open, past its ${dateStr(j.due)} due date, with ${(j.cost/100).toFixed(2)} already spent`});
+      }
+    }
+    if (j.estH>0 && j.actualH > Math.round(j.estH*(100+opts.laborOverrunPct)/100)){
+      j.jobFlags.push("OVER_LABOR");
+      out.flags.push({kind:"OVER_LABOR",id:j.id,date:"",amount:Math.round((j.actualH-j.estH)*j.rate/100),
+        detail:`${j.name} burned ${(j.actualH/100).toFixed(2)} h against a ${(j.estH/100).toFixed(2)} h estimate`});
+    }
+    if (j.cost > j.quoted && j.quoted>0){
+      j.jobFlags.push("OVER_BUDGET");
+    }
+  }
+
+  // ---- summary ----
+  const S = { jobsTotal: jobList.length, closed:0, open:0,
+    revenue:0, cost:0, laborCost:0, matExp:0, profit:0, blendedBp:null,
+    underwater:0, underwaterLoss:0, winnersProfit:0, thinMargin:0, overLabor:0, overdueOpen:0,
+    openCost:0, orphanEntries: out.flags.filter(f=>f.kind==="ORPHAN_ENTRY").length,
+    duplicateEntries: out.flags.filter(f=>f.kind==="DUPLICATE_ENTRY").length,
+    hygieneRows: out.hygiene.length };
+  let closedRevenue=0;
+  for (const j of jobList){
+    if (j.status==="closed"){
+      S.closed++; S.revenue+=j.revenue; S.cost+=j.cost; S.laborCost+=j.laborCost; S.matExp+=j.matExp; S.profit+=j.profit;
+      closedRevenue+=j.revenue;
+      if (j.profit<0){ S.underwater++; S.underwaterLoss+=Math.abs(j.profit); }
+      else { S.winnersProfit+=j.profit; if (j.marginBp!==null && j.marginBp < opts.targetMarginPct*100) S.thinMargin++; }
+    } else { S.open++; S.openCost+=j.cost; }
+    if (j.jobFlags.includes("OVER_LABOR")) S.overLabor++;
+    if (j.jobFlags.includes("OVERDUE_OPEN")) S.overdueOpen++;
+  }
+  S.blendedBp = S.revenue>0 ? Math.round(S.profit*10000/S.revenue) : null;
+  // the scary ratio: how much of your winners' profit the losers erased
+  S.lossShareBp = S.winnersProfit>0 ? Math.round(S.underwaterLoss*10000/S.winnersProfit) : (S.underwaterLoss>0?999999:0);
+  if (S.underwater>0 && S.lossShareBp > opts.bannerLossPct*100){
+    out.banner = `DON'T BID THE NEXT ONE LIKE THE LAST ONE — ${S.underwater} finished job${S.underwater===1?"":"s"} lost money, erasing ${(S.lossShareBp/100).toFixed(1)}% of the profit your other jobs made.`;
+  }
+  out.summary = S;
+
+  out.jobs = jobList.map(j=>({ id:j.id, name:j.name, client:j.client, status:j.status,
+    quoted:j.quoted, revenue:j.revenue, laborCost:j.laborCost, matExp:j.matExp, cost:j.cost,
+    profit:j.profit, marginBp:j.marginBp, estH:j.estH, actualH:j.actualH, due:j.due?dateStr(j.due):null,
+    flags:j.jobFlags.slice() }));
+  out.flags.sort((a,b)=> a.kind<b.kind?-1:a.kind>b.kind?1: (a.id<b.id?-1:a.id>b.id?1:0));
+  out.asOf = asOf!=null ? dateStr(asOf) : null;
+  return out;
+}
+
+</script>
+<script>
+const SAMPLE_JOBS="job_id,job_name,client,status,quoted_revenue,est_labor_hours,labor_cost_rate,opened,due\nJ-1001,Oak Terrace Kitchen,Harlan R.,closed,25000.00,160,56.00,2026-01-20,2026-03-15\nJ-1004,Linden Ave Bath,Okafor M.,closed,15000.00,100,54.00,2026-02-05,2026-03-20\nJ-1009,Elm Street Deck,Petrakis D.,closed,9500.00,72,52.00,2026-04-02,2026-04-30\nJ-1012,Juniper Full Remodel,Castellano B.,closed,20000.00,170,58.00,2026-03-10,2026-06-10\nJ-1018,Walnut Kitchen,Nereus Holdings,closed,18000.00,170,56.00,2026-05-01,2026-07-10\nJ-1023,Spruce Basement,Varga L.,closed,12000.00,125,54.00,2026-06-01,2026-08-05\nJ-1027,Poplar Office Reno,Quillfeather LLC,closed,9000.00,52,56.00,2026-07-01,2026-08-20\nJ-1031,Aspen Garage Build,Delmonico R.,closed,7500.00,43,54.00,2026-08-10,2026-09-25\nJ-1042,Maple Street Kitchen,Ashdown Family,closed,36000.00,320,58.00,2026-07-15,2026-10-20\nJ-1050,Birchwood Primary Bath,Sowande T.,closed,13500.00,120,54.00,2026-08-01,2026-10-05\nJ-1061,Hollow Lane Addition,Merriweather Co.,open,85000.00,600,60.00,2026-07-01,2026-09-30\nJ-1063,Cedar Court Deck,Iyer N.,open,14000.00,90,54.00,2026-11-01,2026-12-20\nJ-1066,Rosewood Sunroom,Delacroix P.,open,33000.00,240,58.00,2026-10-20,2026-12-18\nJ-1090,Model Home Punchlist,Internal,closed,4000.00,20,50.00,2026-05-01,2026-05-20\nJ-1090,Model Home Punchlist,Internal,closed,4000.00,20,50.00,2026-05-01,2026-05-20\nJ-1091,Pending Driveway,Quill R.,on hold,6000.00,40,52.00,2026-10-01,2026-11-30\nJ-1092,Garage Conversion,Thorne V.,closed,22000.00,160,\u2014,2026-04-01,2026-07-01\n";
+const SAMPLE_ENTRIES="job_id,date,type,description,amount,hours\nJ-1001,2026-03-10,invoice,progress billing,26000.00,\nJ-1001,2026-03-20,payment,client payment,26000.00,\nJ-1001,2026-02-10,labor,framing+cabinets,,80\nJ-1001,2026-03-01,labor,finish,,70\nJ-1001,2026-02-05,material,\"cabinets, counters\",9200.00,\nJ-1001,2026-01-25,expense,permit+dumpster,900.00,\nJ-1004,2026-03-18,invoice,progress billing,15400.00,\nJ-1004,2026-03-28,payment,client payment,15400.00,\nJ-1004,2026-03-01,labor,tile+fixtures,,96\nJ-1004,2026-02-20,material,\"tile, vanity\",5600.00,\nJ-1004,2026-02-10,expense,permit,400.00,\nJ-1009,2026-04-28,invoice,progress billing,9800.00,\nJ-1009,2026-05-06,payment,client payment,9800.00,\nJ-1009,2026-04-18,labor,build,,70\nJ-1009,2026-04-10,material,\"lumber, hardware\",3900.00,\nJ-1009,2026-04-08,expense,delivery,200.00,\nJ-1012,2026-06-05,invoice,progress billing,21000.00,\nJ-1012,2026-06-18,payment,client payment,21000.00,\nJ-1012,2026-04-15,labor,demo+rough,,120\nJ-1012,2026-05-20,labor,finish,,90\nJ-1012,2026-04-05,material,materials,7100.00,\nJ-1012,2026-03-20,expense,permit+disposal,600.00,\nJ-1018,2026-07-08,invoice,progress billing,18600.00,\nJ-1018,2026-07-19,payment,client payment,18600.00,\nJ-1018,2026-06-10,labor,full build,,168\nJ-1018,2026-05-20,material,\"cabinets, tile\",7900.00,\nJ-1018,2026-05-05,expense,permit,500.00,\nJ-1023,2026-08-02,invoice,progress billing,12400.00,\nJ-1023,2026-08-12,payment,client payment,12400.00,\nJ-1023,2026-07-10,labor,framing+finish,,120\nJ-1023,2026-06-20,material,materials,4900.00,\nJ-1023,2026-06-05,expense,permit,300.00,\nJ-1027,2026-08-18,invoice,progress billing,9000.00,\nJ-1027,2026-08-28,payment,client payment,9000.00,\nJ-1027,2026-08-01,labor,reno,,60\nJ-1027,2026-07-20,material,materials,3900.00,\nJ-1027,2026-07-05,expense,permit,210.00,\nJ-1031,2026-09-22,invoice,progress billing,7500.00,\nJ-1031,2026-10-02,payment,client payment,7500.00,\nJ-1031,2026-09-05,labor,build,,45\nJ-1031,2026-08-25,material,materials,4000.00,\nJ-1031,2026-08-12,expense,permit,150.00,\nJ-1042,2026-10-15,invoice,progress billing,36000.00,\nJ-1042,2026-10-18,invoice,approved change order,2400.00,\nJ-1042,2026-10-28,payment,client payment,38400.00,\nJ-1042,2026-09-12,change_order,island + wiring upgrade,2400.00,\nJ-1042,2026-08-20,labor,\"demo, framing, cabinets\",,210\nJ-1042,2026-10-05,labor,finish + rework,,200\nJ-1042,2026-08-10,material,\"custom cabinets, quartz\",14200.00,\nJ-1042,2026-07-20,expense,\"permit, dumpster, rentals\",2700.00,\nJ-1050,2026-10-03,invoice,progress billing,14200.00,\nJ-1050,2026-10-14,payment,client payment,14200.00,\nJ-1050,2026-09-10,labor,\"tile, glass, plumbing rework\",,150\nJ-1050,2026-08-20,material,\"tile, glass, vanity\",6100.00,\nJ-1050,2026-08-05,expense,\"permit, rentals\",1200.00,\nJ-1061,2026-09-15,invoice,progress draw 1,20000.00,\nJ-1061,2026-09-25,payment,client payment,20000.00,\nJ-1061,2026-10-01,change_order,foundation change,5000.00,\nJ-1061,2026-08-15,labor,\"foundation, framing\",,160\nJ-1061,2026-10-10,labor,rough-in,,120\nJ-1061,2026-08-01,material,\"lumber, windows\",9400.00,\nJ-1061,2026-07-10,expense,\"permit, crane\",1200.00,\nJ-1063,2026-11-10,labor,\"footings, frame\",,40\nJ-1063,2026-11-05,material,lumber,2100.00,\nJ-1066,2026-11-12,invoice,progress draw 1,10000.00,\nJ-1066,2026-11-18,payment,client payment,10000.00,\nJ-1066,2026-11-08,labor,\"slab, framing\",,90\nJ-1066,2026-10-28,material,\"windows, roofing\",6800.00,\nJ-1066,2026-10-22,expense,permit,700.00,\nJ-1001,2026-02-30,material,backsplash,420.00,\nJ-1018,2026-06-12,material,fixtures,n/a,\nJ-1023,2026-07-12,labor,extra day,,-8\nJ-1023,2026-06-20,material,materials,4900.00,\nJ-8000,2026-09-01,material,mystery lumber,1800.00,\n";
+const $=id=>document.getElementById(id);
+let jText=null,eText=null;
+function wireDrop(el,gotEl,setter){
+  const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv,text/csv"; inp.style.display="none"; document.body.appendChild(inp);
+  el.addEventListener("click",()=>inp.click());
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")inp.click();});
+  inp.addEventListener("change",()=>{ if(inp.files[0]) read(inp.files[0]); });
+  el.addEventListener("dragover",e=>{e.preventDefault();el.classList.add("on");});
+  el.addEventListener("dragleave",()=>el.classList.remove("on"));
+  el.addEventListener("drop",e=>{e.preventDefault();el.classList.remove("on"); if(e.dataTransfer.files[0]) read(e.dataTransfer.files[0]);});
+  function read(f){ const r=new FileReader(); r.onload=()=>{ setter(r.result); gotEl.textContent="loaded: "+f.name; }; r.readAsText(f); }
+}
+wireDrop($("dropJ"),$("gotJ"),t=>jText=t);
+wireDrop($("dropE"),$("gotE"),t=>eText=t);
+$("sample").addEventListener("click",()=>{
+  jText=SAMPLE_JOBS; eText=SAMPLE_ENTRIES;
+  $("gotJ").textContent="loaded: sample jobs (Thornecrest Design-Build, fictional)";
+  $("gotE").textContent="loaded: sample ledger (fictional)";
+  go();
+});
+const fmt=c=>{const neg=c<0;const a=Math.abs(c);return (neg?"−":"")+"$"+Math.floor(a/100).toLocaleString("en-US")+"."+String(a%100).padStart(2,"0");};
+const KINDLBL={UNDERWATER_JOB:"LOST MONEY",THIN_MARGIN:"THIN",OVER_LABOR:"OVER LABOR",OVERDUE_OPEN:"OPEN, OVERDUE",ORPHAN_ENTRY:"ORPHAN ROW",DUPLICATE_ENTRY:"DUPLICATE"};
+const ORDER=["UNDERWATER_JOB","THIN_MARGIN","OVER_LABOR","OVERDUE_OPEN","ORPHAN_ENTRY","DUPLICATE_ENTRY"];
+function go(){
+  $("err").style.display="none";
+  if(!jText||!eText){ $("err").textContent="Load both files first — the job list and the ledger."; $("err").style.display="block"; return; }
+  const asof=$("asof").value.trim();
+  const res=audit(jText,eText,{targetMarginPct:+$("tgt").value,laborOverrunPct:+$("lab").value,bannerLossPct:+$("ban").value,asOf:asof||null});
+  if(res.error){ $("err").textContent=res.error; $("err").style.display="block"; $("results").style.display="none"; $("banner").style.display="none"; return; }
+  const S=res.summary;
+  $("banner").style.display=res.banner?"block":"none";
+  if(res.banner)$("banner").textContent="⚠ "+res.banner;
+  $("asofBadge").textContent = res.asOf ? ("overdue measured as of "+res.asOf) : "";
+  const tiles=[
+    ["Finished jobs",S.closed,false],
+    ["Net profit, finished",fmt(S.profit),S.profit<0],
+    ["Blended margin",S.blendedBp===null?"—":(S.blendedBp/100).toFixed(1)+"%",false],
+    ["Jobs that lost money",S.underwater,S.underwater>0],
+    ["Money lost on them",fmt(-S.underwaterLoss),S.underwaterLoss>0],
+    ["Thin-margin jobs",S.thinMargin,S.thinMargin>0],
+    ["Over labor estimate",S.overLabor,S.overLabor>0],
+    ["Open, past due",S.overdueOpen,S.overdueOpen>0]
+  ];
+  $("tiles").innerHTML=tiles.map(([l,n,bad])=>`<div class="tile${bad?" bad":""}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const order={closed:0,open:1};
+  const jobs=[...res.jobs].sort((a,b)=>(order[a.status]-order[b.status])||(a.profit-b.profit));
+  $("jobT").querySelector("tbody").innerHTML=jobs.map(j=>{
+    const tags=j.flags.map(f=>`<span class="tag ${f}">${f.replace("_"," ")}</span>`).join("");
+    const prof = j.status==="open" ? `<span class="note">in progress</span>` : `<span class="${j.profit<0?"profit-neg":"profit-pos"}">${fmt(j.profit)}</span>`;
+    const marg = j.status==="open" ? "—" : (j.marginBp===null?"—":(j.marginBp/100).toFixed(1)+"%");
+    return `<tr class="${j.status==='closed'&&j.profit<0?'loss':''}"><td>${j.name} <span class="note">${j.id}</span></td><td>${j.client}</td><td class="amt">${fmt(j.revenue)}</td><td class="amt">${fmt(j.laborCost)}</td><td class="amt">${fmt(j.matExp)}</td><td class="amt">${fmt(j.cost)}</td><td class="amt">${prof}</td><td class="amt">${marg}</td><td class="amt">${(j.actualH/100).toFixed(0)}${j.estH?` / ${(j.estH/100).toFixed(0)}`:""}</td><td>${tags}</td></tr>`;
+  }).join("");
+  const flags=[...res.flags].sort((a,b)=>ORDER.indexOf(a.kind)-ORDER.indexOf(b.kind)||(a.id<b.id?-1:1));
+  $("flagT").querySelector("tbody").innerHTML=flags.map(f=>`<tr><td><span class="tag ${f.kind==='UNDERWATER_JOB'?'UNDERWATER':f.kind}">${KINDLBL[f.kind]||f.kind}</span></td><td>${f.id||"—"}</td><td class="amt">${f.amount?fmt(f.amount):""}</td><td>${f.detail}</td></tr>`).join("")||`<tr><td colspan="4">Nothing flagged — every finished job cleared its margin.</td></tr>`;
+  $("hygT").querySelector("tbody").innerHTML=res.hygiene.map(h=>`<tr><td>${h.file}</td><td>${h.line}</td><td>${h.id||"—"}</td><td>${h.kind.replace(/_/g," ")}</td><td>${h.detail}</td></tr>`).join("")||`<tr><td colspan="5">Every row parsed cleanly.</td></tr>`;
+  $("results").style.display="block";
+}
+$("run").addEventListener("click",go);
+["tgt","lab","ban"].forEach(id=>$(id).addEventListener("change",()=>{ if(jText&&eText) go(); }));
+$("asof").addEventListener("change",()=>{ if(jText&&eText) go(); });
+</script>
+</body>
+</html>
