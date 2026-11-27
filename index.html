@@ -4,104 +4,253 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Job Profit Tracker</title>
+<meta name="description" content="Free, offline job profit tracker for contractors: job list + cost ledger in, what every job really made once labor hours are counted.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='28' cy='34' r='22' fill='%23e8590c'/%3E%3Ccircle cx='28' cy='34' r='9' fill='%231e2328'/%3E%3Crect x='28' y='48' width='34' height='8' fill='%23e8590c'/%3E%3Cpath d='M34 48v4M40 48v6M46 48v4M52 48v6M58 48v4' stroke='%231e2328' stroke-width='2'/%3E%3C/svg%3E">
+<!-- IDENTITY: "Field Kit / Workshop" — job-site clipboard, label-maker tags, stencil numerals, tape-measure margins, hazard stripes used sparingly. (11-27 identity rule) -->
 <style>
 :root{
-  --pine:#2F5A3F; --pine-dk:#224430; --tan:#8A6D3B; --paper:#FAF6EC; --ink:#2B2A24;
-  --line:#E0D8C4; --card:#FFFFFF; --soft:#F1EBDA; --loss:#B23A2E; --win:#2F5A3F; --thin:#9A6B1E;
+  --bg:#e7e5e1; --tex:rgba(30,35,40,.035); --surface:#fbfaf8; --surface-2:#f1efeb; --ink:#1e2328; --mute:#575e66; --dim:#858b92; --line:#d2cec7;
+  --orange:#c2410c; --orange-hi:#f76707; --orange-ink:#ffffff; --orange-soft:#fde9dc; --denim:#2f4a6d; --denim-soft:#e3eaf3; --tape:#1e2328; --tape-ink:#f4f4f2;
+  --good:#2f6a4f; --good-bg:#e2f0e8; --warn:#9a5a06; --warn-bg:#fbf0dc; --bad:#b42318; --bad-bg:#fbe7e5;
+  --r:8px; --shadow:0 1px 0 rgba(30,35,40,.06),0 8px 18px -10px rgba(30,35,40,.35);
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --c:"Avenir Next Condensed","DIN Condensed","DIN Alternate","Roboto Condensed","Arial Narrow","Helvetica Neue Condensed Bold",sans-serif-condensed,Impact,system-ui,sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#151719; --tex:rgba(255,255,255,.025); --surface:#1e2124; --surface-2:#262a2e; --ink:#ecebe8; --mute:#a9adb1; --dim:#767c82; --line:#33383d;
+  --orange:#ff7a2e; --orange-hi:#ff8a45; --orange-ink:#1a0d04; --orange-soft:#3a2214; --denim:#8fb0d9; --denim-soft:#1d2a3a; --tape:#0b0c0d; --tape-ink:#f4f4f2;
+  --good:#5cc497; --good-bg:#12291f; --warn:#f0b05a; --warn-bg:#2f2210; --bad:#ff6b5e; --bad-bg:#341715;
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 10px 22px -12px rgba(0,0,0,.8);}}
+:root[data-theme=dark]{
+  --bg:#151719; --tex:rgba(255,255,255,.025); --surface:#1e2124; --surface-2:#262a2e; --ink:#ecebe8; --mute:#a9adb1; --dim:#767c82; --line:#33383d;
+  --orange:#ff7a2e; --orange-hi:#ff8a45; --orange-ink:#1a0d04; --orange-soft:#3a2214; --denim:#8fb0d9; --denim-soft:#1d2a3a; --tape:#0b0c0d; --tape-ink:#f4f4f2;
+  --good:#5cc497; --good-bg:#12291f; --warn:#f0b05a; --warn-bg:#2f2210; --bad:#ff6b5e; --bad-bg:#341715;
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 10px 22px -12px rgba(0,0,0,.8);}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
-header{background:var(--pine);color:#F3EFE2;padding:26px 20px 22px}
-header .wrap,main{max-width:1080px;margin:0 auto;padding:0 8px}
-h1{margin:0;font-size:26px;letter-spacing:.3px}
-header p{margin:6px 0 0;opacity:.93;font-size:15px;max-width:74ch}
-main{padding:22px 8px 60px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;background:var(--soft);cursor:pointer;transition:border-color .15s}
-.drop.on{border-color:var(--pine)}
-.drop b{display:block;font-size:15px;color:var(--pine-dk)}
-.drop span{font-size:12.5px;color:#6B6453;display:block;margin-top:3px}
-.drop .got{color:var(--pine);font-weight:600;font-size:13px;margin-top:6px}
-.dials{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;margin-top:14px}
-.dial label{display:block;font-size:12px;font-weight:600;color:#5A5444;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
-select,button,input[type=text]{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
-button.go{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600;padding:9px 22px;cursor:pointer}
-button.go:hover{background:var(--pine-dk)}
-button.ghost{background:#fff;color:var(--pine-dk);border-color:var(--pine);cursor:pointer;font-weight:600}
-#banner{display:none;background:var(--loss);color:#fff;border-radius:10px;padding:14px 18px;font-weight:700;font-size:17px;margin-top:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.tile .n{font-size:23px;font-weight:700;color:var(--pine-dk)}
-.tile.bad .n{color:var(--loss)}
-.tile .l{font-size:11.5px;color:#6B6453;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
-table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
-th{position:sticky;top:0;text-align:left;background:var(--soft);border-bottom:2px solid var(--line);padding:7px 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:#5A5444;white-space:nowrap}
-td{border-bottom:1px solid #EEE7D6;padding:6px 8px;vertical-align:top}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;
+  background:repeating-linear-gradient(45deg,var(--tex) 0 2px,transparent 2px 7px),var(--bg)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+.hazard{height:7px;background:repeating-linear-gradient(-45deg,var(--orange-hi) 0 12px,var(--tape) 12px 24px)}
+/* brand bar */
+.bar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:58px}
+.mark{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--c);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.mark svg{flex:none}
+.sp{flex:1}
+.pill{font:700 12px var(--f);color:var(--good);border:1.5px solid color-mix(in srgb,var(--good) 45%,transparent);border-radius:4px;padding:4px 9px;white-space:nowrap}
+.lnk{color:var(--mute);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.lnk:hover{color:var(--ink)}
+.tbtn{appearance:none;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:6px;padding:6px 11px;font:800 14px var(--f);cursor:pointer}
+@media(max-width:640px){.hide-s{display:none}}
+/* label-maker tape */
+.tape{display:inline-block;background:var(--tape);color:var(--tape-ink);font:800 12px/1 var(--m);letter-spacing:.16em;text-transform:uppercase;padding:6px 10px 6px 12px;border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35),0 2px 4px -1px rgba(0,0,0,.3);position:relative}
+.tape.o{background:var(--orange);color:var(--orange-ink)}
+/* hero */
+.hero{display:grid;gap:28px;padding:34px 0 10px;align-items:start}
+@media(min-width:980px){.hero{grid-template-columns:1fr 1.05fr}}
+h1{font:800 clamp(38px,6vw,64px)/.94 var(--c);font-stretch:condensed;letter-spacing:-.005em;text-transform:uppercase;margin:16px 0 14px}
+h1 span{color:var(--orange)}
+.sub{color:var(--mute);font-size:17px;max-width:52ch;margin:0}
+.ruler{margin-top:22px;height:30px;max-width:520px;border-radius:4px;background:
+  repeating-linear-gradient(90deg,var(--tape) 0 2px,transparent 2px 40px) 0 0/100% 14px no-repeat,
+  repeating-linear-gradient(90deg,var(--tape) 0 1px,transparent 1px 10px) 0 0/100% 8px no-repeat,var(--orange-hi);box-shadow:var(--shadow);position:relative}
+.ruler:after{content:"0      1      2      3      4      5      6      7      8      9      10      11      12";position:absolute;left:4px;bottom:3px;font:800 10px var(--m);color:var(--tape);white-space:pre;letter-spacing:.02em;overflow:hidden;right:0}
+/* clipboard card */
+.card{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--denim);border-radius:var(--r);box-shadow:var(--shadow);position:relative}
+.card.clip:before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:96px;height:22px;border-radius:6px 6px 4px 4px;
+  background:linear-gradient(#c9ccd0,#8e949a);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 3px rgba(0,0,0,.3)}
+.card.clip:after{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:34px;height:8px;border-radius:4px;background:var(--surface-2);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.order{padding:24px 20px 18px}
+.order .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.order .hd b{font:800 20px var(--c);text-transform:uppercase;letter-spacing:.03em}
+.order .hd span{font:700 12px var(--m);color:var(--dim)}
+.slots{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.slots{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.drop{border:2px dashed var(--line);border-radius:6px;padding:14px;background:var(--surface-2);cursor:pointer;transition:border-color .15s,background .15s;min-width:0}
+.drop:hover,.drop.on{border-color:var(--orange);background:var(--orange-soft)}
+.drop:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.drop.got-it{border-style:solid;border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.drop b{display:flex;align-items:center;gap:8px;font:800 16px var(--c);text-transform:uppercase;letter-spacing:.03em}
+.drop b i{font:800 11px var(--m);font-style:normal;background:var(--tape);color:var(--tape-ink);border-radius:3px;padding:3px 6px}
+.drop span{display:block;font:12px/1.45 var(--m);color:var(--dim);margin-top:5px;overflow-wrap:anywhere}
+.drop .got{color:var(--good);font:700 12.5px var(--f);margin-top:6px}
+.drop .got:empty{display:none}
+.dials{display:grid;gap:10px 12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.dial{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dial label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.dial select,.dial input{font:700 14px var(--f);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+.dial select{-webkit-appearance:none;appearance:none;padding-right:26px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--orange) 50%),linear-gradient(135deg,var(--orange) 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 8px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.dial select option{color:#111;background:#fff}
+.dial select:focus,.dial input:focus{outline:3px solid color-mix(in srgb,var(--orange) 45%,transparent);border-color:var(--orange)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.acts .sp{display:none}
+.acts .btn{width:100%}
+.acts .btn.small{padding:8px 10px}
+.btn{appearance:none;border:0;border-radius:6px;padding:12px 18px;font:800 16px var(--c);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:var(--ink);transition:transform .08s,filter .15s}
+.btn:active{transform:translateY(1px)}
+.btn.go{background:var(--orange);color:var(--orange-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--orange) 55%,#000)}
+.btn.go:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--surface);border:2px solid var(--ink)}
+.btn.small{font-size:14px;padding:9px 13px;background:var(--surface-2);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note2{font-size:12.5px;color:var(--dim)}
+.err{color:var(--bad);font-weight:700;margin-top:10px;display:none}
+/* banner */
+#banner{display:none;margin:30px 0 16px;background:var(--bad-bg);border:2px solid var(--bad);border-radius:var(--r);overflow:hidden}
+#banner .hz{height:10px;background:repeating-linear-gradient(-45deg,var(--bad) 0 12px,transparent 12px 24px)}
+#banner .in{padding:14px 18px 16px;display:flex;gap:14px;align-items:flex-start}
+#banner .tri{flex:none;width:0;height:0;border-left:19px solid transparent;border-right:19px solid transparent;border-bottom:33px solid var(--bad);position:relative;margin-top:2px}
+#banner .tri:after{content:"!";position:absolute;left:-4px;top:9px;color:#fff;font:900 19px/1 var(--c)}
+#banner h2{margin:0;font:800 clamp(22px,3vw,30px)/1.05 var(--c);text-transform:uppercase;letter-spacing:.01em;color:var(--bad)}
+#banner p{margin:5px 0 0;color:var(--ink)}
+#okbanner{display:none;margin:30px 0 16px;background:var(--good-bg);border:2px solid var(--good);border-radius:var(--r);padding:14px 18px}
+#okbanner h2{margin:0;font:800 24px var(--c);text-transform:uppercase;color:var(--good)}
+#okbanner p{margin:4px 0 0}
+/* KPI stencil tiles */
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;box-shadow:var(--shadow);min-width:0;position:relative}
+.tile:before{content:"";position:absolute;left:12px;top:0;width:28px;height:4px;background:var(--denim);border-radius:0 0 3px 3px}
+.tile .n{white-space:nowrap;font-stretch:condensed;font:800 clamp(21px,3.2vw,38px)/1 var(--c);letter-spacing:.01em;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .l{font:800 10.5px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.tile.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.tile.bad:before{background:var(--bad)}
+.tile.bad .n{color:var(--bad)}
+/* sections */
+.sec{display:flex;align-items:center;gap:12px;margin:34px 0 14px;flex-wrap:wrap}
+.sec .why2{color:var(--mute);font-size:13.5px}
+.sec .badge{font:700 12px var(--m);color:var(--dim);margin-left:auto}
+.panel{padding:6px 6px 8px}
+.scrollbox{overflow:auto;max-height:480px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;text-align:left;background:var(--surface);border-bottom:2px solid var(--ink);padding:10px 10px;font:800 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);white-space:nowrap;z-index:1}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:middle}
+tbody tr:hover td{background:var(--surface-2)}
 td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.loss td{background:#FBEEEC}
-.profit-pos{color:var(--win);font-weight:600}
-.profit-neg{color:var(--loss);font-weight:700}
-.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:4px;white-space:nowrap}
-.tag.UNDERWATER{background:#F6DAD6;color:var(--loss)}
-.tag.THIN_MARGIN{background:#F3E6C8;color:var(--thin)}
-.tag.OVER_LABOR{background:#E5DCC2;color:#6A5A1E}
-.tag.OVER_BUDGET{background:#E5DCC2;color:#6A5A1E}
-.tag.OVERDUE_OPEN{background:#DCE4DF;color:#3A5B47}
-h2{font-size:17px;margin:4px 0 2px;color:var(--pine-dk)}
-.note{font-size:12.5px;color:#6B6453}
+#flagT td:nth-child(-n+3),#hygT td:nth-child(-n+3){white-space:nowrap}
+#jobT td:nth-child(n+3){white-space:nowrap}
+#jobT td:first-child{min-width:160px}
+#flagT td:last-child{min-width:240px}
+#hygT td:last-child{min-width:170px}
+td:first-child{font-weight:700}
+tr.loss td{background:var(--bad-bg)}
+.profit-pos{color:var(--good);font-weight:800}
+.profit-neg{color:var(--bad);font-weight:800}
+.note{font:12px var(--m);color:var(--dim);font-weight:400}
+.tag{display:inline-block;font:800 10.5px/1 var(--m);letter-spacing:.06em;padding:4px 6px;border-radius:3px;margin:1px 4px 1px 0;white-space:nowrap;text-transform:uppercase}
+.tag.UNDERWATER{background:var(--bad);color:#fff}
+.tag.THIN_MARGIN{background:var(--warn-bg);color:var(--warn);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 40%,transparent)}
+.tag.OVER_LABOR,.tag.OVER_BUDGET{background:var(--orange-soft);color:var(--orange);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--orange) 40%,transparent)}
+.tag.OVERDUE_OPEN{background:var(--denim-soft);color:var(--denim);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--denim) 40%,transparent)}
+.tag.ORPHAN_ENTRY,.tag.DUPLICATE_ENTRY{background:var(--tape);color:var(--tape-ink)}
 #results{display:none}
-.scrollbox{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
-footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 8px;font-size:12.5px;color:#6B6453;max-width:1080px;margin-left:auto;margin-right:auto}
-.err{color:var(--loss);font-weight:600;margin-top:10px;display:none}
-.badge{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:11px;color:#6B6453;margin-left:8px}
+/* tape-measure signature */
+.tm{padding:16px 18px 18px}
+.tm .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:700 11.5px var(--m);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.tm .legend s{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+.tmrow{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 70px;gap:12px;align-items:center;padding:5px 0}
+.tmrow .nm{font:800 14px var(--c);text-transform:uppercase;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmrow .pct{font:800 15px var(--c);text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;height:22px;border-radius:3px;background:
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 40%,transparent) 0 1px,transparent 1px 5%) 0 0/100% 7px no-repeat,var(--surface-2);overflow:hidden}
+.track .bar2{position:absolute;top:7px;bottom:0;border-radius:2px}
+.track .zero{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.track .tgt{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--orange)}
+.scale{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 70px;gap:12px;margin-top:6px}
+.scale div{position:relative;height:14px;font:700 10px var(--m);color:var(--dim)}
+.scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:640px){.tmrow,.scale{grid-template-columns:minmax(0,1fr) 60px}.tmrow .track{grid-column:1/-1;grid-row:2}.scale>div:first-child,.scale>div:last-child{display:none}.scale{grid-template-columns:1fr}}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.grid2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+footer{border-top:3px solid var(--ink);margin-top:44px;padding:18px 0 54px;font-size:13px;color:var(--mute);display:grid;gap:6px}
+footer a{color:var(--ink)}
+.fade{animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.bar,.hazard,.order,.ruler,.acts,footer a,.tbtn{display:none!important}body{background:#fff;color:#000}.card,.tile{box-shadow:none}.scrollbox{max-height:none;overflow:visible}.card.clip:before,.card.clip:after{display:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<h1>The Job Profit Tracker</h1>
-<p>Drop in your job list and your cost ledger &mdash; it works out what every job actually made once the labor hours are counted, and flags the ones that quietly lost money, blew past their labor estimate, or are still open past their due date. Nothing leaves your browser.</p>
+<div class="hazard" aria-hidden="true"></div>
+<header class="bar"><div class="wrap">
+  <span class="mark"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="34" r="22" fill="#e8590c"/><circle cx="28" cy="34" r="9" fill="#1e2328"/><rect x="28" y="48" width="34" height="8" fill="#e8590c"/><path d="M34 48v4M40 48v6M46 48v4M52 48v6M58 48v4" stroke="#1e2328" stroke-width="2"/></svg>Job Profit Tracker</span>
+  <span class="pill hide-s">● runs offline · files stay on your computer</span>
+  <span class="sp"></span>
+  <a class="lnk hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+  <button class="tbtn" id="theme" aria-label="Toggle dark mode">◐</button>
 </div></header>
-<main>
-<div class="panel">
-  <div class="grid2">
-    <div class="drop" id="dropJ" tabindex="0"><b>Job list (CSV)</b><span>job_id, job_name, client, status, quoted_revenue, est_labor_hours, labor_cost_rate, opened, due</span><span class="got" id="gotJ"></span></div>
-    <div class="drop" id="dropE" tabindex="0"><b>Cost &amp; billing ledger (CSV)</b><span>job_id, date, type, description, amount, hours &nbsp;&middot;&nbsp; type = invoice / payment / labor / material / expense / subcontractor / change_order</span><span class="got" id="gotE"></span></div>
-  </div>
-  <div class="dials">
-    <div class="dial"><label for="tgt">Target margin</label>
-      <select id="tgt"><option value="10">10% floor</option><option value="15" selected>15% floor</option><option value="20">20% floor</option></select></div>
-    <div class="dial"><label for="lab">Labor-overrun alert</label>
-      <select id="lab"><option value="0">any hour over estimate</option><option value="10" selected>10% over</option><option value="20">20% over</option></select></div>
-    <div class="dial"><label for="ban">Warn when losers erase</label>
-      <select id="ban"><option value="10">10% of profit</option><option value="15" selected>15% of profit</option><option value="25">25% of profit</option></select></div>
-    <div class="dial"><label for="asof">&ldquo;Today&rdquo; for overdue</label><input type="text" id="asof" value="" placeholder="auto (latest date)" size="12"></div>
-    <div class="dial"><button class="go" id="run">Count the real profit</button></div>
-    <div class="dial"><button class="ghost" id="sample">Load the sample books</button></div>
-  </div>
-  <div class="err" id="err"></div>
-</div>
 
-<div id="banner" role="alert"></div>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="tape o">Episode 38</span> <span class="tape">Build It With AI · free tool</span>
+      <h1>What every job <span>really made</span> — labor counted.</h1>
+      <p class="sub">Drop in your job list and your cost ledger. Every labor hour gets costed at your rate, then you see which jobs quietly lost money, blew past their labor estimate, or are still open past due. Nothing leaves your browser.</p>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
 
-<div id="results">
-  <div class="tiles" id="tiles"></div>
-  <div class="panel"><h2>Every finished job, by what it actually made <span class="badge" id="asofBadge"></span></h2>
-    <div class="note">Profit = what you invoiced &minus; (labor hours &times; your cost rate) &minus; materials, expenses and subs. Open jobs sit at the bottom, shown as in-progress, never counted as final.</div>
-    <div class="scrollbox"><table id="jobT"><thead><tr><th>Job</th><th>Client</th><th class="amt">Billed</th><th class="amt">Labor</th><th class="amt">Materials</th><th class="amt">Cost</th><th class="amt">Profit</th><th class="amt">Margin</th><th class="amt">Hours</th><th>Flags</th></tr></thead><tbody></tbody></table></div>
+    <div class="card clip order">
+      <div class="hd"><b>Work order</b><span>2 files · 4 settings</span></div>
+      <div class="slots">
+        <div class="drop" id="dropJ" tabindex="0" role="button" aria-label="Choose your job list CSV"><b><i>01</i>Job list (CSV)</b><span>job_id, job_name, client, status, quoted_revenue, est_labor_hours, labor_cost_rate, opened, due</span><span class="got" id="gotJ"></span></div>
+        <div class="drop" id="dropE" tabindex="0" role="button" aria-label="Choose your cost and billing ledger CSV"><b><i>02</i>Cost &amp; billing ledger (CSV)</b><span>job_id, date, type, description, amount, hours · type = invoice / payment / labor / material / expense / subcontractor / change_order</span><span class="got" id="gotE"></span></div>
+      </div>
+      <div class="dials">
+        <div class="dial"><label for="tgt">Target margin</label>
+          <select id="tgt"><option value="10">10% floor</option><option value="15" selected>15% floor</option><option value="20">20% floor</option></select></div>
+        <div class="dial"><label for="lab">Labor-overrun alert</label>
+          <select id="lab"><option value="0">any hour over estimate</option><option value="10" selected>10% over</option><option value="20">20% over</option></select></div>
+        <div class="dial"><label for="ban">Warn when losers erase</label>
+          <select id="ban"><option value="10">10% of profit</option><option value="15" selected>15% of profit</option><option value="25">25% of profit</option></select></div>
+        <div class="dial"><label for="asof">“Today” for overdue</label><input type="text" id="asof" value="" placeholder="auto (latest date)"></div>
+      </div>
+      <div class="acts">
+        <button class="btn go" id="run">Count the real profit</button>
+        <button class="btn ghost" id="sample">Try the sample business</button>
+        <span class="sp"></span>
+        <button class="btn small" id="csv" disabled>Findings CSV</button>
+        <button class="btn small" id="print" disabled>Print</button>
+      </div>
+      <div class="note2" style="margin-top:8px">Sample: Thornecrest Design-Build · fictional remodeler · a year of books</div>
+      <div class="err" id="err"></div>
+    </div>
+  </section>
+
+  <div id="banner" role="alert"><div class="hz" aria-hidden="true"></div><div class="in"><div class="tri" aria-hidden="true"></div><div><h2 id="bannerHead"></h2><p id="bannerBody"></p></div></div></div>
+  <div id="okbanner"><h2>Under your warning line</h2><p id="okwhy"></p></div>
+
+  <div id="results">
+    <div class="tiles fade" id="tiles"></div>
+
+    <div class="sec"><span class="tape o">Tape measure</span><span class="why2">margin on every finished job — dashed line is your target</span></div>
+    <div class="card tm fade"><div class="legend"><span><s style="background:var(--denim)"></s>at or above target</span><span><s style="background:var(--warn)"></s>thin</span><span><s style="background:var(--bad)"></s>lost money</span></div><div id="tapeM"></div></div>
+
+    <div class="sec"><span class="tape">Every finished job</span><span class="why2">by what it actually made</span><span class="badge" id="asofBadge"></span></div>
+    <div class="card panel fade">
+      <div class="note" style="padding:8px 10px 2px">Profit = what you invoiced − (labor hours × your cost rate) − materials, expenses and subs. Open jobs sit at the bottom, shown as in-progress, never counted as final.</div>
+      <div class="scrollbox" style="max-height:700px"><table id="jobT"><thead><tr><th>Job</th><th>Client</th><th class="amt">Billed</th><th class="amt">Labor</th><th class="amt">Materials</th><th class="amt">Cost</th><th class="amt">Profit</th><th class="amt">Margin</th><th class="amt">Hours</th><th>Flags</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="grid2">
+      <div><div class="sec"><span class="tape">Second look</span><span class="why2">losses first, then thin, over labor, overdue, orphans, duplicates</span></div>
+        <div class="card panel fade"><div class="scrollbox" style="max-height:400px"><table id="flagT"><thead><tr><th>Finding</th><th>Job</th><th class="amt">Amount</th><th>Detail</th></tr></thead><tbody></tbody></table></div></div></div>
+      <div><div class="sec"><span class="tape">Won't trust</span><span class="why2">listed, left out of the math, never guessed at</span></div>
+        <div class="card panel fade"><div class="scrollbox" style="max-height:400px"><table id="hygT"><thead><tr><th>File</th><th>Line</th><th>Job</th><th>Problem</th><th>Detail</th></tr></thead><tbody></tbody></table></div></div></div>
+    </div>
   </div>
-  <div class="panel"><h2>What needs a second look</h2>
-    <div class="note">Jobs that lost money first, then thin margins, labor overruns, open jobs past due, orphan ledger rows, and duplicates.</div>
-    <div class="scrollbox" style="max-height:340px"><table id="flagT"><thead><tr><th>Finding</th><th>Job</th><th class="amt">Amount</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
-  </div>
-  <div class="panel"><h2>Rows the tracker would not trust</h2>
-    <div class="note">Bad dates, unreadable numbers, unknown entry types, duplicate job ids &mdash; listed and left out of the math, never guessed at.</div>
-    <div class="scrollbox" style="max-height:220px"><table id="hygT"><thead><tr><th>File</th><th>Line</th><th>Job</th><th>Problem</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
-  </div>
-</div>
+
+  <footer>
+    <div>The Job Profit Tracker reads your own jobs and hours and changes nothing. It's a management aid, not accounting advice — confirm anything it flags against your own records before acting on it.</div>
+    <div>Sample books are fictional (Thornecrest Design-Build). Prompts, both early drafts and an independent Python checker ship in the same folder.</div>
+    <div>Made on <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a> · <a href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">all the free tools</a></div>
+  </footer>
 </main>
-<footer>The Job Profit Tracker &middot; from the Build It With AI series. Runs entirely in your browser; your files are never uploaded. Sample books are fictional (Thornecrest Design-Build). This is a management aid, not accounting advice &mdash; confirm anything it flags against your own records before acting on it.</footer>
 <script>
 // EP38 — The Job Profit Tracker engine. Pure, deterministic, integer cents + integer centi-hours.
 // Shared verbatim between the node harness and the giveaway page (ES module).
@@ -326,37 +475,57 @@ function audit(jobsText, entriesText, optsIn){
 const SAMPLE_JOBS="job_id,job_name,client,status,quoted_revenue,est_labor_hours,labor_cost_rate,opened,due\nJ-1001,Oak Terrace Kitchen,Harlan R.,closed,25000.00,160,56.00,2026-01-20,2026-03-15\nJ-1004,Linden Ave Bath,Okafor M.,closed,15000.00,100,54.00,2026-02-05,2026-03-20\nJ-1009,Elm Street Deck,Petrakis D.,closed,9500.00,72,52.00,2026-04-02,2026-04-30\nJ-1012,Juniper Full Remodel,Castellano B.,closed,20000.00,170,58.00,2026-03-10,2026-06-10\nJ-1018,Walnut Kitchen,Nereus Holdings,closed,18000.00,170,56.00,2026-05-01,2026-07-10\nJ-1023,Spruce Basement,Varga L.,closed,12000.00,125,54.00,2026-06-01,2026-08-05\nJ-1027,Poplar Office Reno,Quillfeather LLC,closed,9000.00,52,56.00,2026-07-01,2026-08-20\nJ-1031,Aspen Garage Build,Delmonico R.,closed,7500.00,43,54.00,2026-08-10,2026-09-25\nJ-1042,Maple Street Kitchen,Ashdown Family,closed,36000.00,320,58.00,2026-07-15,2026-10-20\nJ-1050,Birchwood Primary Bath,Sowande T.,closed,13500.00,120,54.00,2026-08-01,2026-10-05\nJ-1061,Hollow Lane Addition,Merriweather Co.,open,85000.00,600,60.00,2026-07-01,2026-09-30\nJ-1063,Cedar Court Deck,Iyer N.,open,14000.00,90,54.00,2026-11-01,2026-12-20\nJ-1066,Rosewood Sunroom,Delacroix P.,open,33000.00,240,58.00,2026-10-20,2026-12-18\nJ-1090,Model Home Punchlist,Internal,closed,4000.00,20,50.00,2026-05-01,2026-05-20\nJ-1090,Model Home Punchlist,Internal,closed,4000.00,20,50.00,2026-05-01,2026-05-20\nJ-1091,Pending Driveway,Quill R.,on hold,6000.00,40,52.00,2026-10-01,2026-11-30\nJ-1092,Garage Conversion,Thorne V.,closed,22000.00,160,\u2014,2026-04-01,2026-07-01\n";
 const SAMPLE_ENTRIES="job_id,date,type,description,amount,hours\nJ-1001,2026-03-10,invoice,progress billing,26000.00,\nJ-1001,2026-03-20,payment,client payment,26000.00,\nJ-1001,2026-02-10,labor,framing+cabinets,,80\nJ-1001,2026-03-01,labor,finish,,70\nJ-1001,2026-02-05,material,\"cabinets, counters\",9200.00,\nJ-1001,2026-01-25,expense,permit+dumpster,900.00,\nJ-1004,2026-03-18,invoice,progress billing,15400.00,\nJ-1004,2026-03-28,payment,client payment,15400.00,\nJ-1004,2026-03-01,labor,tile+fixtures,,96\nJ-1004,2026-02-20,material,\"tile, vanity\",5600.00,\nJ-1004,2026-02-10,expense,permit,400.00,\nJ-1009,2026-04-28,invoice,progress billing,9800.00,\nJ-1009,2026-05-06,payment,client payment,9800.00,\nJ-1009,2026-04-18,labor,build,,70\nJ-1009,2026-04-10,material,\"lumber, hardware\",3900.00,\nJ-1009,2026-04-08,expense,delivery,200.00,\nJ-1012,2026-06-05,invoice,progress billing,21000.00,\nJ-1012,2026-06-18,payment,client payment,21000.00,\nJ-1012,2026-04-15,labor,demo+rough,,120\nJ-1012,2026-05-20,labor,finish,,90\nJ-1012,2026-04-05,material,materials,7100.00,\nJ-1012,2026-03-20,expense,permit+disposal,600.00,\nJ-1018,2026-07-08,invoice,progress billing,18600.00,\nJ-1018,2026-07-19,payment,client payment,18600.00,\nJ-1018,2026-06-10,labor,full build,,168\nJ-1018,2026-05-20,material,\"cabinets, tile\",7900.00,\nJ-1018,2026-05-05,expense,permit,500.00,\nJ-1023,2026-08-02,invoice,progress billing,12400.00,\nJ-1023,2026-08-12,payment,client payment,12400.00,\nJ-1023,2026-07-10,labor,framing+finish,,120\nJ-1023,2026-06-20,material,materials,4900.00,\nJ-1023,2026-06-05,expense,permit,300.00,\nJ-1027,2026-08-18,invoice,progress billing,9000.00,\nJ-1027,2026-08-28,payment,client payment,9000.00,\nJ-1027,2026-08-01,labor,reno,,60\nJ-1027,2026-07-20,material,materials,3900.00,\nJ-1027,2026-07-05,expense,permit,210.00,\nJ-1031,2026-09-22,invoice,progress billing,7500.00,\nJ-1031,2026-10-02,payment,client payment,7500.00,\nJ-1031,2026-09-05,labor,build,,45\nJ-1031,2026-08-25,material,materials,4000.00,\nJ-1031,2026-08-12,expense,permit,150.00,\nJ-1042,2026-10-15,invoice,progress billing,36000.00,\nJ-1042,2026-10-18,invoice,approved change order,2400.00,\nJ-1042,2026-10-28,payment,client payment,38400.00,\nJ-1042,2026-09-12,change_order,island + wiring upgrade,2400.00,\nJ-1042,2026-08-20,labor,\"demo, framing, cabinets\",,210\nJ-1042,2026-10-05,labor,finish + rework,,200\nJ-1042,2026-08-10,material,\"custom cabinets, quartz\",14200.00,\nJ-1042,2026-07-20,expense,\"permit, dumpster, rentals\",2700.00,\nJ-1050,2026-10-03,invoice,progress billing,14200.00,\nJ-1050,2026-10-14,payment,client payment,14200.00,\nJ-1050,2026-09-10,labor,\"tile, glass, plumbing rework\",,150\nJ-1050,2026-08-20,material,\"tile, glass, vanity\",6100.00,\nJ-1050,2026-08-05,expense,\"permit, rentals\",1200.00,\nJ-1061,2026-09-15,invoice,progress draw 1,20000.00,\nJ-1061,2026-09-25,payment,client payment,20000.00,\nJ-1061,2026-10-01,change_order,foundation change,5000.00,\nJ-1061,2026-08-15,labor,\"foundation, framing\",,160\nJ-1061,2026-10-10,labor,rough-in,,120\nJ-1061,2026-08-01,material,\"lumber, windows\",9400.00,\nJ-1061,2026-07-10,expense,\"permit, crane\",1200.00,\nJ-1063,2026-11-10,labor,\"footings, frame\",,40\nJ-1063,2026-11-05,material,lumber,2100.00,\nJ-1066,2026-11-12,invoice,progress draw 1,10000.00,\nJ-1066,2026-11-18,payment,client payment,10000.00,\nJ-1066,2026-11-08,labor,\"slab, framing\",,90\nJ-1066,2026-10-28,material,\"windows, roofing\",6800.00,\nJ-1066,2026-10-22,expense,permit,700.00,\nJ-1001,2026-02-30,material,backsplash,420.00,\nJ-1018,2026-06-12,material,fixtures,n/a,\nJ-1023,2026-07-12,labor,extra day,,-8\nJ-1023,2026-06-20,material,materials,4900.00,\nJ-8000,2026-09-01,material,mystery lumber,1800.00,\n";
 const $=id=>document.getElementById(id);
-let jText=null,eText=null;
+let jText=null,eText=null,lastRes=null;
 function wireDrop(el,gotEl,setter){
-  const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv,text/csv"; inp.style.display="none"; document.body.appendChild(inp);
+  const inp=document.createElement("input"); inp.type="file"; inp.accept=".csv,text/csv"; inp.style.display="none"; inp.id=el.id+"File"; document.body.appendChild(inp);
   el.addEventListener("click",()=>inp.click());
-  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")inp.click();});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click();}});
   inp.addEventListener("change",()=>{ if(inp.files[0]) read(inp.files[0]); });
   el.addEventListener("dragover",e=>{e.preventDefault();el.classList.add("on");});
   el.addEventListener("dragleave",()=>el.classList.remove("on"));
   el.addEventListener("drop",e=>{e.preventDefault();el.classList.remove("on"); if(e.dataTransfer.files[0]) read(e.dataTransfer.files[0]);});
-  function read(f){ const r=new FileReader(); r.onload=()=>{ setter(r.result); gotEl.textContent="loaded: "+f.name; }; r.readAsText(f); }
+  function read(f){ const r=new FileReader(); r.onload=()=>{ setter(r.result); gotEl.textContent="✓ loaded: "+f.name; el.classList.add("got-it"); }; r.readAsText(f); }
 }
 wireDrop($("dropJ"),$("gotJ"),t=>jText=t);
 wireDrop($("dropE"),$("gotE"),t=>eText=t);
+function jump(){if(window.innerWidth<980){const o=$("banner").style.display!=="none"?$("banner"):($("okbanner").style.display!=="none"?$("okbanner"):$("results"));if(o&&o.scrollIntoView)o.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}}
 $("sample").addEventListener("click",()=>{
   jText=SAMPLE_JOBS; eText=SAMPLE_ENTRIES;
-  $("gotJ").textContent="loaded: sample jobs (Thornecrest Design-Build, fictional)";
-  $("gotE").textContent="loaded: sample ledger (fictional)";
-  go();
+  $("gotJ").textContent="✓ loaded: sample jobs (Thornecrest Design-Build, fictional)";
+  $("gotE").textContent="✓ loaded: sample ledger (fictional)";
+  $("dropJ").classList.add("got-it");$("dropE").classList.add("got-it");
+  go(); jump();
 });
 const fmt=c=>{const neg=c<0;const a=Math.abs(c);return (neg?"−":"")+"$"+Math.floor(a/100).toLocaleString("en-US")+"."+String(a%100).padStart(2,"0");};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KINDLBL={UNDERWATER_JOB:"LOST MONEY",THIN_MARGIN:"THIN",OVER_LABOR:"OVER LABOR",OVERDUE_OPEN:"OPEN, OVERDUE",ORPHAN_ENTRY:"ORPHAN ROW",DUPLICATE_ENTRY:"DUPLICATE"};
 const ORDER=["UNDERWATER_JOB","THIN_MARGIN","OVER_LABOR","OVERDUE_OPEN","ORPHAN_ENTRY","DUPLICATE_ENTRY"];
+function tapeMeasure(res,tgt){
+  const closed=res.jobs.filter(j=>j.status==="closed"&&j.marginBp!==null).sort((a,b)=>a.marginBp-b.marginBp);
+  if(!closed.length){$("tapeM").innerHTML='<div class="note">No finished jobs to measure.</div>';return;}
+  const ms=closed.map(j=>j.marginBp/100);
+  const lo=Math.min(-10,Math.floor(Math.min(...ms)/5)*5), hi=Math.max(40,Math.ceil(Math.max(...ms,tgt)/5)*5);
+  const X=v=>(v-lo)/(hi-lo)*100;
+  let h=closed.map(j=>{const m=j.marginBp/100;const a=X(Math.min(0,m)),b=X(Math.max(0,m));
+    const col=m<0?"var(--bad)":(m<tgt?"var(--warn)":"var(--denim)");
+    return `<div class="tmrow"><div class="nm" title="${esc(j.name)}">${esc(j.name)}</div><div class="track" role="img" aria-label="${esc(j.name)}: ${m.toFixed(1)}% margin"><div class="bar2" style="left:${a}%;width:${Math.max(.6,b-a)}%;background:${col}"></div><div class="zero" style="left:calc(${X(0)}% - 1px)"></div><div class="tgt" style="left:${X(tgt)}%"></div></div><div class="pct" style="color:${col}">${m.toFixed(1)}%</div></div>`;}).join("");
+  const ticks=[];for(let v=lo;v<=hi;v+=10)ticks.push(`<span style="left:${X(v)}%">${v}%</span>`);
+  h+=`<div class="scale" aria-hidden="true"><div></div><div>${ticks.join("")}</div><div></div></div>`;
+  $("tapeM").innerHTML=h;
+}
 function go(){
   $("err").style.display="none";
   if(!jText||!eText){ $("err").textContent="Load both files first — the job list and the ledger."; $("err").style.display="block"; return; }
   const asof=$("asof").value.trim();
-  const res=audit(jText,eText,{targetMarginPct:+$("tgt").value,laborOverrunPct:+$("lab").value,bannerLossPct:+$("ban").value,asOf:asof||null});
-  if(res.error){ $("err").textContent=res.error; $("err").style.display="block"; $("results").style.display="none"; $("banner").style.display="none"; return; }
+  const settings={targetMarginPct:+$("tgt").value,laborOverrunPct:+$("lab").value,bannerLossPct:+$("ban").value,asOf:asof||null};
+  const res=audit(jText,eText,settings);
+  window.__lastResult=res; lastRes=res;
+  if(res.error){ $("err").textContent=res.error; $("err").style.display="block"; $("results").style.display="none"; $("banner").style.display="none"; $("okbanner").style.display="none"; return; }
   const S=res.summary;
   $("banner").style.display=res.banner?"block":"none";
-  if(res.banner)$("banner").textContent="⚠ "+res.banner;
+  if(res.banner){const i=res.banner.indexOf(" — ");$("bannerHead").textContent=i>0?res.banner.slice(0,i):res.banner;$("bannerBody").textContent=i>0?res.banner.slice(i+3):"";}
+  $("okbanner").style.display=res.banner?"none":"block";
+  $("okwhy").textContent=(S.underwater?S.underwater+" finished job"+(S.underwater===1?"":"s")+" lost money":"No finished job lost money")+(S.lossShareBp!=null&&S.underwater?", erasing "+(S.lossShareBp/100).toFixed(1)+"% of the winners' profit":"")+" — under your "+settings.bannerLossPct+"% warning line.";
   $("asofBadge").textContent = res.asOf ? ("overdue measured as of "+res.asOf) : "";
   const tiles=[
     ["Finished jobs",S.closed,false],
@@ -369,6 +538,7 @@ function go(){
     ["Open, past due",S.overdueOpen,S.overdueOpen>0]
   ];
   $("tiles").innerHTML=tiles.map(([l,n,bad])=>`<div class="tile${bad?" bad":""}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  tapeMeasure(res,settings.targetMarginPct);
   const order={closed:0,open:1};
   const jobs=[...res.jobs].sort((a,b)=>(order[a.status]-order[b.status])||(a.profit-b.profit));
   $("jobT").querySelector("tbody").innerHTML=jobs.map(j=>{
@@ -381,10 +551,23 @@ function go(){
   $("flagT").querySelector("tbody").innerHTML=flags.map(f=>`<tr><td><span class="tag ${f.kind==='UNDERWATER_JOB'?'UNDERWATER':f.kind}">${KINDLBL[f.kind]||f.kind}</span></td><td>${f.id||"—"}</td><td class="amt">${f.amount?fmt(f.amount):""}</td><td>${f.detail}</td></tr>`).join("")||`<tr><td colspan="4">Nothing flagged — every finished job cleared its margin.</td></tr>`;
   $("hygT").querySelector("tbody").innerHTML=res.hygiene.map(h=>`<tr><td>${h.file}</td><td>${h.line}</td><td>${h.id||"—"}</td><td>${h.kind.replace(/_/g," ")}</td><td>${h.detail}</td></tr>`).join("")||`<tr><td colspan="5">Every row parsed cleanly.</td></tr>`;
   $("results").style.display="block";
+  $("csv").disabled=$("print").disabled=false;
 }
-$("run").addEventListener("click",go);
+$("run").addEventListener("click",()=>{go();if(lastRes&&!lastRes.error)jump();});
 ["tgt","lab","ban"].forEach(id=>$(id).addEventListener("change",()=>{ if(jText&&eText) go(); }));
 $("asof").addEventListener("change",()=>{ if(jText&&eText) go(); });
+$("csv").addEventListener("click",()=>{
+  const r=lastRes;if(!r||r.error)return;
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[["section","job","name/finding","profit_or_amount","margin","detail"]];
+  r.jobs.forEach(j=>rows.push(["job",j.id,j.name,j.status==="open"?"in progress":fmt(j.profit),j.status==="open"||j.marginBp===null?"":(j.marginBp/100).toFixed(1)+"%",j.flags.join(" ")]));
+  r.flags.forEach(f=>rows.push(["finding",f.id||"",KINDLBL[f.kind]||f.kind,f.amount?fmt(f.amount):"","",f.detail]));
+  r.hygiene.forEach(h=>rows.push(["refused row",h.id||"",h.kind,"","",h.file+" line "+h.line+": "+h.detail]));
+  const blob=new Blob([rows.map(x=>x.map(q).join(",")).join("\n")+"\n"],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="job-profit-findings.csv";document.body.appendChild(a);a.click();a.remove();
+});
+$("print").addEventListener("click",()=>window.print());
+$("theme").addEventListener("click",()=>{const d=document.documentElement;d.dataset.theme=(d.dataset.theme==="dark"||(!d.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";});
 </script>
 </body>
 </html>

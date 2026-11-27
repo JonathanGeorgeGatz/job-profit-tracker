@@ -12,7 +12,7 @@ or are still open past their due date. From the **Build It With AI** series, Epi
    `type` is `invoice`, `payment`, `labor`, `material`, `expense`, `subcontractor`, or `change_order`
    (labor rows use the `hours` column; the rest use `amount`)
 
-Press **Count the real profit**, or **Load the sample books** to see it run on fictional data.
+Press **Count the real profit**, or **Try the sample business** to see it run on fictional data.
 
 It computes, per job: profit = invoices − (labor hours × your cost rate) − materials, expenses and
 subs. It flags jobs that lost money, thin margins (dial), labor overruns (dial), open jobs past due,
