@@ -174,9 +174,15 @@ footer a{color:var(--ink)}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.bar,.hazard,.order,.ruler,.acts,footer a,.tbtn{display:none!important}body{background:#fff;color:#000}.card,.tile{box-shadow:none}.scrollbox{max-height:none;overflow:visible}.card.clip:before,.card.clip:after{display:none}}
+
+/* phones: the bar hides "More free tools", so a slim strip above the page leads back to all tools (12-01) */
+.allt-strip{display:none}
+@media (max-width:640px){.allt-strip{display:flex;align-items:center;gap:6px;position:relative;z-index:60;padding:10px max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}}}
+@media print{.allt-strip{display:none!important}}
 </style>
 </head>
 <body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">← All free tools</a>
 <div class="hazard" aria-hidden="true"></div>
 <header class="bar"><div class="wrap">
   <span class="mark"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="34" r="22" fill="#e8590c"/><circle cx="28" cy="34" r="9" fill="#1e2328"/><rect x="28" y="48" width="34" height="8" fill="#e8590c"/><path d="M34 48v4M40 48v6M46 48v4M52 48v6M58 48v4" stroke="#1e2328" stroke-width="2"/></svg>Job Profit Tracker</span>
